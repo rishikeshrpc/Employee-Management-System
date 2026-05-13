@@ -22,11 +22,11 @@ const AppLayout = () => {
   const toggleSidebar = () => setIsSidebarOpen(prev => !prev);
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-slate-50">
       <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
       {/* Overlay for mobile */}
       {isSidebarOpen && (
-        <div className="fixed inset-0 bg-black/30 z-10 md:hidden" onClick={toggleSidebar} />
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-10 md:hidden" onClick={toggleSidebar} />
       )}
       <div className="flex-1 flex flex-col min-w-0 md:ml-64">
         <Navbar toggleSidebar={toggleSidebar} />
@@ -106,18 +106,34 @@ const App = () => {
           <Route
             path="/unauthorized"
             element={
-              <div className="flex h-screen items-center justify-center flex-col gap-2">
-                <h1 className="text-4xl font-bold text-red-500">403</h1>
-                <p className="text-gray-600">You don't have permission to access this page.</p>
+              <div className="flex h-screen items-center justify-center flex-col gap-3 bg-slate-50">
+                <div className="h-20 w-20 rounded-2xl bg-red-50 flex items-center justify-center text-red-500 mb-2">
+                  <span className="text-4xl font-black tracking-tight">403</span>
+                </div>
+                <h1 className="text-xl font-bold text-slate-900">Access Denied</h1>
+                <p className="text-slate-500 text-sm">
+                  You don't have permission to access this page.
+                </p>
+                <a href="/" className="mt-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700 underline underline-offset-2">
+                  Go to Dashboard
+                </a>
               </div>
             }
           />
           <Route
             path="*"
             element={
-              <div className="flex h-screen items-center justify-center flex-col gap-2">
-                <h1 className="text-4xl font-bold text-gray-400">404</h1>
-                <p className="text-gray-500">Page not found.</p>
+              <div className="flex h-screen items-center justify-center flex-col gap-3 bg-slate-50">
+                <div className="h-20 w-20 rounded-2xl bg-slate-100 flex items-center justify-center mb-2">
+                  <span className="text-4xl font-black text-slate-400 tracking-tight">404</span>
+                </div>
+                <h1 className="text-xl font-bold text-slate-900">Page Not Found</h1>
+                <p className="text-slate-500 text-sm">
+                  The page you're looking for doesn't exist.
+                </p>
+                <a href="/" className="mt-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700 underline underline-offset-2">
+                  Back to Dashboard
+                </a>
               </div>
             }
           />

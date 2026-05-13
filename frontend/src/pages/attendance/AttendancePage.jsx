@@ -107,83 +107,78 @@ const AttendancePage = () => {
   if (loading) return <div>Loading...</div>;
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      <h1 className="text-2xl font-bold text-gray-800">Attendance</h1>
-
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-800 mb-4">Today's Status</h2>
-        
-        {todayStatus ? (
-          <div className="flex flex-col md:flex-row gap-6">
-            <div className="flex-1 bg-gray-50 p-4 rounded-lg">
-              <p className="text-sm text-gray-500 flex items-center gap-2"><Clock size={16}/> Check-in Time</p>
-              <p className="text-xl font-bold mt-1 text-gray-800">
-                {new Date(todayStatus.check_in_time).toLocaleTimeString()}
-              </p>
-            </div>
-            <div className="flex-1 bg-gray-50 p-4 rounded-lg">
-              <p className="text-sm text-gray-500 flex items-center gap-2"><Clock size={16}/> Check-out Time</p>
-              <p className="text-xl font-bold mt-1 text-gray-800">
-                {todayStatus.check_out_time ? new Date(todayStatus.check_out_time).toLocaleTimeString() : 'Not checked out yet'}
-              </p>
-            </div>
-            <div className="flex-1 bg-gray-50 p-4 rounded-lg">
-              <p className="text-sm text-gray-500 flex items-center gap-2"><Clock size={16}/> Working Hours</p>
-              <p className="text-xl font-bold mt-1 text-gray-800">
-                {todayStatus.working_hours ? `${todayStatus.working_hours} hrs` : '-'}
-              </p>
-            </div>
+    <div className="space-y-6 page-enter max-w-2xl mx-auto">
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="h-10 w-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+            <Clock size={20} />
           </div>
-        ) : (
-          <div className="text-gray-500 bg-gray-50 p-6 rounded-lg text-center">
-            You haven't checked in today.
+          <div>
+            <h1 className="text-lg font-bold text-slate-900 tracking-tight">
+              Attendance
+            </h1>
+            <p className="text-sm text-slate-500">
+              Mark your check-in or check-out
+            </p>
+          </div>
+        </div>
+        {todayStatus && (
+          <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200/60 w-fit">
+            <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+            <span className="text-sm font-semibold text-emerald-700">
+              Checked in · {todayStatus.check_in_time || todayStatus.status}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-4">
+        {!showCamera && !imageSrc && (
+          <button 
+            onClick={startCamera} 
+            disabled={todayStatus?.check_out_time}
+            className={`flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-sm active:scale-95 disabled:opacity-50 w-full md:w-auto ${todayStatus?.check_out_time ? 'bg-gray-400 text-white cursor-not-allowed' : 'bg-indigo-600 text-white hover:bg-indigo-700'}`}
+          >
+            <Camera size={20} />
+            {todayStatus ? 'Mark Check-Out' : 'Mark Check-In'}
+          </button>
+        )}
+
+        {showCamera && (
+          <div className="mt-4">
+            <div className="rounded-xl overflow-hidden bg-slate-950 aspect-video w-full max-w-sm mx-auto flex items-center justify-center">
+              <video ref={videoRef} autoPlay playsInline className="w-full h-full object-cover"></video>
+            </div>
+            <canvas ref={canvasRef} width="320" height="240" className="hidden"></canvas>
+            <div className="flex justify-center gap-4 mt-4">
+              <button onClick={capturePhoto} className="flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-semibold text-sm hover:bg-indigo-700 transition-all shadow-sm active:scale-95 disabled:opacity-50">Capture</button>
+              <button onClick={stopCamera} className="flex items-center justify-center gap-2 border border-slate-200 text-slate-600 px-5 py-2.5 rounded-xl font-medium text-sm hover:bg-slate-50 transition-all active:scale-95">Cancel</button>
+            </div>
           </div>
         )}
 
-        <div className="mt-8">
-          {!showCamera && !imageSrc && (
-            <button 
-              onClick={startCamera} 
-              disabled={todayStatus?.check_out_time}
-              className={`flex items-center justify-center gap-2 w-full md:w-auto px-6 py-3 rounded-lg font-semibold text-white transition ${todayStatus?.check_out_time ? 'bg-gray-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700'}`}
-            >
-              <Camera size={20} />
-              {todayStatus ? 'Mark Check-Out' : 'Mark Check-In'}
-            </button>
-          )}
-
-          {showCamera && (
-            <div className="mt-4 border rounded-lg p-4 bg-gray-50">
-              <video ref={videoRef} autoPlay playsInline className="w-full max-w-sm mx-auto rounded-lg shadow-sm" width="320" height="240"></video>
-              <canvas ref={canvasRef} width="320" height="240" className="hidden"></canvas>
-              <div className="flex justify-center gap-4 mt-4">
-                <button onClick={capturePhoto} className="bg-green-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-green-700">Capture</button>
-                <button onClick={stopCamera} className="bg-red-500 text-white px-6 py-2 rounded-lg font-semibold hover:bg-red-600">Cancel</button>
-              </div>
+        {imageSrc && (
+          <div className="mt-4 text-center">
+            <div className="rounded-xl overflow-hidden aspect-video w-full max-w-sm mx-auto flex items-center justify-center bg-slate-100">
+              <img src={imageSrc} alt="Selfie Preview" className="w-full h-full object-cover" />
             </div>
-          )}
-
-          {imageSrc && (
-            <div className="mt-4 border rounded-lg p-4 bg-gray-50 text-center">
-              <img src={imageSrc} alt="Selfie Preview" className="mx-auto rounded-lg shadow-sm border" />
-              {location && (
-                <p className="text-sm text-gray-600 mt-2 flex items-center justify-center gap-1">
-                  <MapPin size={16} /> Lat: {location.lat.toFixed(4)}, Lng: {location.lng.toFixed(4)}
-                </p>
-              )}
-              <div className="flex justify-center gap-4 mt-4">
-                <button 
-                  onClick={() => submitAttendance(todayStatus ? 'out' : 'in')} 
-                  disabled={submitting}
-                  className="bg-indigo-600 text-white px-8 py-2 rounded-lg font-semibold hover:bg-indigo-700 disabled:opacity-50"
-                >
-                  {submitting ? 'Submitting...' : (todayStatus ? 'Submit Check-Out' : 'Submit Check-In')}
-                </button>
-                <button onClick={() => setImageSrc(null)} disabled={submitting} className="bg-gray-500 text-white px-6 py-2 rounded-lg font-semibold hover:bg-gray-600">Retake</button>
-              </div>
+            {location && (
+              <p className="text-sm text-gray-600 mt-2 flex items-center justify-center gap-1">
+                <MapPin size={16} /> Lat: {location.lat.toFixed(4)}, Lng: {location.lng.toFixed(4)}
+              </p>
+            )}
+            <div className="flex justify-center gap-4 mt-4">
+              <button 
+                onClick={() => submitAttendance(todayStatus ? 'out' : 'in')} 
+                disabled={submitting}
+                className="flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-semibold text-sm hover:bg-indigo-700 transition-all shadow-sm active:scale-95 disabled:opacity-50"
+              >
+                {submitting ? 'Submitting...' : (todayStatus ? 'Submit Check-Out' : 'Submit Check-In')}
+              </button>
+              <button onClick={() => setImageSrc(null)} disabled={submitting} className="flex items-center justify-center gap-2 border border-slate-200 text-slate-600 px-5 py-2.5 rounded-xl font-medium text-sm hover:bg-slate-50 transition-all active:scale-95">Retake</button>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -51,7 +51,6 @@ const AdminUsers = () => {
       if (rolesRes.status === 'fulfilled') setRoles(rolesRes.value.data.data || []);
       if (deptsRes.status === 'fulfilled') setDepts(deptsRes.value.data.data || []);
 
-      // Show error only if the primary (users) request failed
       if (usersRes.status === 'rejected') {
         toast.error('Failed to load users');
       }
@@ -120,135 +119,161 @@ const AdminUsers = () => {
   if (loading) return <div className="flex justify-center items-center h-64"><Spinner size="lg" /></div>;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">User Management</h1>
+    <div className="space-y-6 page-enter">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+            <Users size={20} />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-slate-900 tracking-tight">User Management</h1>
+            <p className="text-sm text-slate-500">Manage employees</p>
+          </div>
+        </div>
         <button
           onClick={openCreate}
-          className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 transition"
+          className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-sm shadow-indigo-500/20 active:scale-95"
         >
-          <PlusCircle size={18} /> Add Employee
+          <PlusCircle size={16} /> Add Employee
         </button>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        {users.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-            <Users size={48} className="mb-4 opacity-30" />
-            <p className="font-medium">No users found</p>
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        {!loading && users.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="h-14 w-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
+              <Users size={24} />
+            </div>
+            <p className="text-sm font-semibold text-slate-700 mb-1">No users yet</p>
+            <p className="text-xs text-slate-400">Add an employee to get started.</p>
           </div>
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
-                  <tr>
-                    <th className="px-4 py-3 text-left">Employee</th>
-                    <th className="px-4 py-3 text-left">Email</th>
-                    <th className="px-4 py-3 text-left">Role</th>
-                    <th className="px-4 py-3 text-left">Department</th>
-                    <th className="px-4 py-3 text-left">Status</th>
-                    <th className="px-4 py-3 text-left">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {users.map(u => (
-                    <tr key={u.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <div className="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-semibold text-xs">
-                            {u.first_name?.[0]}{u.last_name?.[0]}
-                          </div>
-                          <div>
-                            <div className="font-medium text-gray-900">{u.first_name} {u.last_name}</div>
-                            <div className="text-xs text-gray-400">{u.employee_id}</div>
-                          </div>
+        )}
+
+        {users.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 border-b border-slate-100">
+                <tr>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Employee</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Email</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Role</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Department</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Status</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50">
+                {users.map(u => (
+                  <tr key={u.id} className="hover:bg-slate-50/60 transition-colors duration-100">
+                    <td className="px-5 py-3.5 text-slate-700">
+                      <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-semibold text-xs shrink-0">
+                          {u.first_name?.[0]}{u.last_name?.[0]}
                         </div>
-                      </td>
-                      <td className="px-4 py-3 text-gray-500">{u.email}</td>
-                      <td className="px-4 py-3 text-gray-600">{u.Role?.name}</td>
-                      <td className="px-4 py-3 text-gray-600">{u.Department?.name}</td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${u.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'}`}>
-                          {u.is_active ? 'Active' : 'Inactive'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <button onClick={() => openEdit(u)} className="text-indigo-600 hover:text-indigo-800 p-1">
-                            <Pencil size={14} />
+                        <div>
+                          <div className="font-medium text-slate-900">{u.first_name} {u.last_name}</div>
+                          <div className="text-xs text-slate-500">{u.employee_id}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-600">{u.email}</td>
+                    <td className="px-5 py-3.5 text-slate-600">{u.Role?.name}</td>
+                    <td className="px-5 py-3.5 text-slate-600">{u.Department?.name}</td>
+                    <td className="px-5 py-3.5">
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide ${u.is_active ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/15' : 'bg-slate-100 text-slate-500 ring-1 ring-slate-300/50'}`}>
+                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70 shrink-0" />
+                        {u.is_active ? 'Active' : 'Inactive'}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-1">
+                        <button onClick={() => openEdit(u)} className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors">
+                          <Pencil size={14} />
+                        </button>
+                        {u.is_active && (
+                          <button onClick={() => deactivate(u.id)} className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                            <UserX size={14} />
                           </button>
-                          {u.is_active && (
-                            <button onClick={() => deactivate(u.id)} className="text-red-500 hover:text-red-700 p-1">
-                              <UserX size={14} />
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        
+        {users.length > 0 && (
+          <div className="flex items-center justify-between px-5 py-3.5 border-t border-slate-100 bg-slate-50/50">
+            <p className="text-xs text-slate-500">
+              Showing {(page-1)*limit + 1}–{Math.min(page*limit, total)} of {total}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setPage(p => p - 1)}
+                disabled={page === 1}
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition text-slate-600"
+              >
+                ← Prev
+              </button>
+              <span className="text-xs font-semibold text-slate-700 px-1">{page}</span>
+              <button
+                onClick={() => setPage(p => p + 1)}
+                disabled={page * limit >= total}
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition text-slate-600"
+              >
+                Next →
+              </button>
             </div>
-            {/* Pagination */}
-            <div className="flex items-center justify-between px-4 py-3 border-t border-gray-100 text-sm text-gray-500">
-              <span>Showing {(page - 1) * limit + 1}–{Math.min(page * limit, total)} of {total}</span>
-              <div className="flex gap-2">
-                <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-                  className="px-3 py-1 border rounded disabled:opacity-40 hover:bg-gray-50">Prev</button>
-                <button onClick={() => setPage(p => p + 1)} disabled={page * limit >= total}
-                  className="px-3 py-1 border rounded disabled:opacity-40 hover:bg-gray-50">Next</button>
-              </div>
-            </div>
-          </>
+          </div>
         )}
       </div>
 
-      {/* Create/Edit Modal */}
       <Modal isOpen={showModal} onClose={() => { setShowModal(false); reset(); }} title={editingUser ? 'Edit Employee' : 'Add Employee'}>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" autoComplete="off">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">First Name</label>
-              <input {...register('first_name')} className={`w-full p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 ${errors.first_name ? 'border-red-500' : 'border-gray-300'}`} />
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">First Name</label>
+              <input {...register('first_name')} className={`w-full px-3.5 py-2.5 border rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all bg-white hover:border-slate-300 ${errors.first_name ? 'border-red-300 focus:ring-red-400/30 focus:border-red-400' : 'border-slate-200'}`} />
               {errors.first_name && <p className="text-red-500 text-xs mt-1">{errors.first_name.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
-              <input {...register('last_name')} className={`w-full p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 ${errors.last_name ? 'border-red-500' : 'border-gray-300'}`} />
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Last Name</label>
+              <input {...register('last_name')} className={`w-full px-3.5 py-2.5 border rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all bg-white hover:border-slate-300 ${errors.last_name ? 'border-red-300 focus:ring-red-400/30 focus:border-red-400' : 'border-slate-200'}`} />
               {errors.last_name && <p className="text-red-500 text-xs mt-1">{errors.last_name.message}</p>}
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <input type="email" autoComplete="new-email" {...register('email')} className={`w-full p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 ${errors.email ? 'border-red-500' : 'border-gray-300'}`} />
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+            <input type="email" autoComplete="new-email" {...register('email')} className={`w-full px-3.5 py-2.5 border rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all bg-white hover:border-slate-300 ${errors.email ? 'border-red-300 focus:ring-red-400/30 focus:border-red-400' : 'border-slate-200'}`} />
             {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 {editingUser ? 'New Password (optional)' : 'Password'}
               </label>
-              <input type="password" autoComplete="new-password" {...register('password')} className={`w-full p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 ${errors.password ? 'border-red-500' : 'border-gray-300'}`} />
+              <input type="password" autoComplete="new-password" {...register('password')} className={`w-full px-3.5 py-2.5 border rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all bg-white hover:border-slate-300 ${errors.password ? 'border-red-300 focus:ring-red-400/30 focus:border-red-400' : 'border-slate-200'}`} />
               {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-              <input {...register('phone')} className="w-full p-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500" />
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Phone</label>
+              <input {...register('phone')} className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all bg-white hover:border-slate-300" />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-              <select {...register('role_id')} className={`w-full p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 ${errors.role_id ? 'border-red-500' : 'border-gray-300'}`}>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Role</label>
+              <select {...register('role_id')} className={`w-full px-3.5 py-2.5 border rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all bg-white hover:border-slate-300 ${errors.role_id ? 'border-red-300 focus:ring-red-400/30 focus:border-red-400' : 'border-slate-200'}`}>
                 <option value="">Select role</option>
                 {roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
               {errors.role_id && <p className="text-red-500 text-xs mt-1">{errors.role_id.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-              <select {...register('department_id')} className={`w-full p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 ${errors.department_id ? 'border-red-500' : 'border-gray-300'}`}>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Department</label>
+              <select {...register('department_id')} className={`w-full px-3.5 py-2.5 border rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all bg-white hover:border-slate-300 ${errors.department_id ? 'border-red-300 focus:ring-red-400/30 focus:border-red-400' : 'border-slate-200'}`}>
                 <option value="">Select department</option>
                 {depts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
@@ -256,14 +281,14 @@ const AdminUsers = () => {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Date of Joining</label>
-            <input type="date" {...register('date_of_joining')} className="w-full p-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Date of Joining</label>
+            <input type="date" {...register('date_of_joining')} className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all bg-white hover:border-slate-300" />
           </div>
-          <div className="flex gap-3 pt-2">
-            <button type="submit" disabled={submitting} className="flex-1 bg-indigo-600 text-white py-2.5 rounded-lg font-semibold hover:bg-indigo-700 transition disabled:opacity-50">
+          <div className="flex gap-3 pt-4">
+            <button type="submit" disabled={submitting} className="w-full bg-indigo-600 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-indigo-700 transition shadow-sm disabled:opacity-50 active:scale-[0.99]">
               {submitting ? 'Saving...' : (editingUser ? 'Update' : 'Create')}
             </button>
-            <button type="button" onClick={() => { setShowModal(false); reset(); }} className="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-lg font-semibold hover:bg-gray-200 transition">
+            <button type="button" onClick={() => { setShowModal(false); reset(); }} className="w-full border border-slate-200 text-slate-600 py-2.5 rounded-xl font-medium text-sm hover:bg-slate-50 transition active:scale-[0.99]">
               Cancel
             </button>
           </div>

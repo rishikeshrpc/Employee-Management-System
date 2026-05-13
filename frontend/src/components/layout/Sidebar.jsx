@@ -11,10 +11,10 @@ const NavItem = ({ to, icon: Icon, label }) => (
   <NavLink
     to={to}
     className={({ isActive }) =>
-      `flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+      `flex items-center space-x-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-100 ${
         isActive
-          ? 'bg-indigo-700 text-white'
-          : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+          ? 'bg-indigo-600/90 text-white shadow-sm shadow-indigo-500/20 border-l-2 border-indigo-400 pl-[10px]'
+          : 'text-slate-400 hover:bg-white/5 hover:text-slate-100 pl-3'
       }`
     }
   >
@@ -24,7 +24,7 @@ const NavItem = ({ to, icon: Icon, label }) => (
 );
 
 const NavGroup = ({ label }) => (
-  <p className="px-3 pt-5 pb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">
+  <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 px-3 pt-6 pb-1.5">
     {label}
   </p>
 );
@@ -35,19 +35,19 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
   return (
     <aside
       className={`
-        fixed inset-y-0 left-0 z-20 w-64 bg-gray-900 flex flex-col
-        transform transition-transform duration-200 ease-in-out
+        fixed inset-y-0 left-0 z-20 w-64 bg-gray-950 flex flex-col
+        border-r border-white/[0.04] transform transition-transform duration-200 ease-in-out
         ${isOpen ? 'translate-x-0' : '-translate-x-full'}
         md:translate-x-0
       `}
     >
       {/* Logo */}
-      <div className="flex items-center justify-between h-16 px-4 border-b border-gray-800 shrink-0">
+      <div className="flex items-center justify-between h-16 px-4 border-b border-white/[0.06] shrink-0">
         <div className="flex items-center gap-2">
-          <div className="h-8 w-8 bg-indigo-500 rounded-lg flex items-center justify-center">
+          <div className="h-8 w-8 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-lg flex items-center justify-center shadow-md shadow-indigo-500/30">
             <ShieldCheck size={18} className="text-white" />
           </div>
-          <span className="text-lg font-bold text-white">EMS Portal</span>
+          <span className="text-[15px] font-semibold text-white tracking-tight">EMS Portal</span>
         </div>
         <button className="md:hidden text-gray-400 hover:text-white p-1" onClick={toggleSidebar}>
           <X size={20} />
@@ -108,14 +108,14 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
       </nav>
 
       {/* User info at bottom */}
-      <div className="border-t border-gray-800 p-4 shrink-0">
+      <div className="border-t border-white/[0.06] p-4 shrink-0 bg-white/[0.015]">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-full bg-indigo-500 flex items-center justify-center text-white text-xs font-bold shrink-0">
+          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
             {user?.name?.split(' ').map(n => n[0]).join('').slice(0, 2)}
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-medium text-white truncate">{user?.name}</p>
-            <p className="text-xs text-gray-400 truncate">{user?.role}</p>
+            <p className="text-sm font-medium text-white truncate leading-tight">{user?.name}</p>
+            <p className="text-xs text-slate-500 truncate mt-0.5">{user?.role}</p>
           </div>
         </div>
       </div>

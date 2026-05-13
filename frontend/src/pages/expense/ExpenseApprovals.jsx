@@ -82,71 +82,81 @@ const ExpenseApprovals = () => {
   if (loading) return <div className="flex justify-center items-center h-64"><Spinner size="lg" /></div>;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">Expense Approvals</h1>
-        <span className="bg-yellow-100 text-yellow-800 text-sm font-medium px-3 py-1 rounded-full flex items-center gap-1">
-          <Clock size={14} /> {expenses.filter(e => e.status === 'pending').length} Pending
-        </span>
+    <div className="space-y-6 page-enter">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+            <Clock size={20} />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-slate-900 tracking-tight">Expense Approvals</h1>
+            <p className="text-sm text-slate-500">Manage pending expenses</p>
+          </div>
+        </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        {expenses.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-            <CheckCircle size={48} className="mb-4 opacity-30 text-green-400" />
-            <p className="font-medium">No expenses to review</p>
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        {!loading && expenses.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="h-14 w-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
+              <CheckCircle size={24} />
+            </div>
+            <p className="text-sm font-semibold text-slate-700 mb-1">No expenses to review</p>
+            <p className="text-xs text-slate-400">All caught up!</p>
           </div>
-        ) : (
+        )}
+
+        {expenses.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
+              <thead className="bg-slate-50 border-b border-slate-100">
                 <tr>
-                  <th className="px-4 py-3 text-left">Employee</th>
-                  <th className="px-4 py-3 text-left">Title</th>
-                  <th className="px-4 py-3 text-left">Category</th>
-                  <th className="px-4 py-3 text-left">Amount</th>
-                  <th className="px-4 py-3 text-left">Date</th>
-                  <th className="px-4 py-3 text-left">Status</th>
-                  <th className="px-4 py-3 text-left">Receipt</th>
-                  <th className="px-4 py-3 text-left">Actions</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Employee</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Title</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Category</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Amount</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Date</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Status</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Receipt</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-slate-50">
                 {expenses.map(e => (
-                  <tr key={e.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="font-medium">{e.User?.first_name} {e.User?.last_name}</div>
+                  <tr key={e.id} className="hover:bg-slate-50/60 transition-colors duration-100">
+                    <td className="px-5 py-3.5">
+                      <div className="font-medium text-slate-900">{e.User?.first_name} {e.User?.last_name}</div>
                     </td>
-                    <td className="px-4 py-3 font-medium text-gray-900 max-w-xs truncate">{e.title}</td>
-                    <td className="px-4 py-3 text-gray-500">{e.ExpenseCategory?.name}</td>
-                    <td className="px-4 py-3 font-semibold">₹{parseFloat(e.amount).toLocaleString()}</td>
-                    <td className="px-4 py-3 text-gray-500">{e.expense_date}</td>
-                    <td className="px-4 py-3"><Badge status={e.status} /></td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-3.5 font-medium text-slate-900 max-w-xs truncate">{e.title}</td>
+                    <td className="px-5 py-3.5 text-slate-600">{e.ExpenseCategory?.name}</td>
+                    <td className="px-5 py-3.5 font-semibold text-slate-900 tabular-nums">₹{parseFloat(e.amount).toLocaleString()}</td>
+                    <td className="px-5 py-3.5 text-slate-600">{e.expense_date}</td>
+                    <td className="px-5 py-3.5"><Badge status={e.status} /></td>
+                    <td className="px-5 py-3.5">
                       {e.receipt_url ? (
                         <a href={e.receipt_url} target="_blank" rel="noopener noreferrer"
-                          className="text-indigo-600 hover:underline flex items-center gap-1 text-xs">
-                          <Eye size={12} /> View
+                          className="text-indigo-600 hover:text-indigo-800 flex items-center gap-1.5 text-xs font-semibold bg-indigo-50 px-2.5 py-1.5 rounded-lg w-fit transition-colors">
+                          <Eye size={14} /> View
                         </a>
-                      ) : <span className="text-gray-400 text-xs">None</span>}
+                      ) : <span className="text-slate-400 text-xs font-medium">None</span>}
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1 flex-wrap">
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-2 flex-wrap">
                         {e.status === 'pending' && (
                           <>
                             <button
                               onClick={() => approve(e.id)}
                               disabled={actionLoading === e.id}
-                              className="flex items-center gap-1 bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-medium hover:bg-green-200 transition disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition disabled:opacity-50"
                             >
-                              <CheckCircle size={12} /> Approve
+                              <CheckCircle size={14} /> Approve
                             </button>
                             <button
                               onClick={() => setRejectModal({ open: true, expenseId: e.id })}
                               disabled={actionLoading === e.id}
-                              className="flex items-center gap-1 bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-medium hover:bg-red-200 transition disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 transition disabled:opacity-50"
                             >
-                              <XCircle size={12} /> Reject
+                              <XCircle size={14} /> Reject
                             </button>
                           </>
                         )}
@@ -154,7 +164,7 @@ const ExpenseApprovals = () => {
                           <button
                             onClick={() => reimburse(e.id)}
                             disabled={actionLoading === e.id}
-                            className="flex items-center gap-1 bg-purple-100 text-purple-700 px-2 py-1 rounded text-xs font-medium hover:bg-purple-200 transition disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 transition disabled:opacity-50"
                           >
                             Reimburse
                           </button>
@@ -169,32 +179,31 @@ const ExpenseApprovals = () => {
         )}
       </div>
 
-      {/* Reject Modal */}
       <Modal
         isOpen={rejectModal.open}
         onClose={() => { setRejectModal({ open: false, expenseId: null }); setRejectReason(''); }}
         title="Reject Expense"
       >
         <div className="space-y-4">
-          <p className="text-gray-600">Please provide a reason for rejecting this expense.</p>
+          <p className="text-sm font-medium text-slate-700 mb-1.5">Please provide a reason for rejecting this expense.</p>
           <textarea
             rows={4}
             value={rejectReason}
             onChange={e => setRejectReason(e.target.value)}
             placeholder="Reason for rejection..."
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 outline-none resize-none"
+            className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all resize-none bg-white hover:border-slate-300"
           />
-          <div className="flex gap-3">
+          <div className="flex gap-3 pt-4">
             <button
               onClick={reject}
               disabled={!!actionLoading}
-              className="flex-1 bg-red-600 text-white py-2.5 rounded-lg font-semibold hover:bg-red-700 transition disabled:opacity-50"
+              className="w-full bg-indigo-600 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-indigo-700 transition shadow-sm disabled:opacity-50 active:scale-[0.99]"
             >
               {actionLoading ? 'Rejecting...' : 'Confirm Reject'}
             </button>
             <button
               onClick={() => { setRejectModal({ open: false, expenseId: null }); setRejectReason(''); }}
-              className="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-lg font-semibold hover:bg-gray-200 transition"
+              className="w-full border border-slate-200 text-slate-600 py-2.5 rounded-xl font-medium text-sm hover:bg-slate-50 transition active:scale-[0.99]"
             >
               Cancel
             </button>

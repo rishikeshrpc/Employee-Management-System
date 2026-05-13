@@ -97,27 +97,35 @@ const AdminRoles = () => {
   if (loading) return <div className="flex justify-center items-center h-64"><Spinner size="lg" /></div>;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">Role Management</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 transition">
-          <PlusCircle size={18} /> Add Role
+    <div className="space-y-6 page-enter">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+            <ShieldCheck size={20} />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-slate-900 tracking-tight">Role Management</h1>
+            <p className="text-sm text-slate-500">Manage roles and permissions</p>
+          </div>
+        </div>
+        <button onClick={openCreate} className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-sm shadow-indigo-500/20 active:scale-95">
+          <PlusCircle size={16} /> Add Role
         </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {roles.map(role => (
-          <div key={role.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+          <div key={role.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="bg-violet-100 p-2.5 rounded-lg">
-                  <ShieldCheck size={20} className="text-violet-600" />
+                <div className="bg-indigo-50 p-2.5 rounded-xl text-indigo-600">
+                  <ShieldCheck size={20} />
                 </div>
-                <h3 className="font-semibold text-gray-900 text-lg">{role.name}</h3>
+                <h3 className="font-semibold text-slate-900 text-lg">{role.name}</h3>
               </div>
               <div className="flex gap-1">
-                <button onClick={() => openEdit(role)} className="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded"><Pencil size={14} /></button>
-                <button onClick={() => deleteRole(role.id)} className="p-1.5 text-red-500 hover:bg-red-50 rounded"><Trash2 size={14} /></button>
+                <button onClick={() => openEdit(role)} className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"><Pencil size={14} /></button>
+                <button onClick={() => deleteRole(role.id)} className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"><Trash2 size={14} /></button>
               </div>
             </div>
             <div className="space-y-1">
@@ -126,10 +134,10 @@ const AdminRoles = () => {
                 if (!perms.length) return null;
                 return (
                   <div key={mod} className="flex items-start gap-2 text-xs">
-                    <span className="font-medium text-gray-600 capitalize w-24 shrink-0">{mod}:</span>
+                    <span className="font-medium text-slate-600 capitalize w-24 shrink-0">{mod}:</span>
                     <div className="flex flex-wrap gap-1">
                       {perms.map(p => (
-                        <span key={p} className="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded text-xs">{p}</span>
+                        <span key={p} className="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded-md text-xs">{p}</span>
                       ))}
                     </div>
                   </div>
@@ -138,35 +146,43 @@ const AdminRoles = () => {
             </div>
           </div>
         ))}
+        {roles.length === 0 && (
+          <div className="col-span-full flex flex-col items-center justify-center py-16 text-center bg-white rounded-2xl border border-slate-100 shadow-sm">
+            <div className="h-14 w-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
+              <ShieldCheck size={24} />
+            </div>
+            <p className="text-sm font-semibold text-slate-700 mb-1">No roles yet</p>
+            <p className="text-xs text-slate-400">Add a role to get started.</p>
+          </div>
+        )}
       </div>
 
-      {/* Create/Edit Modal */}
       <Modal isOpen={showModal} onClose={() => setShowModal(false)} title={editingRole ? 'Edit Role' : 'Create Role'} maxWidth="max-w-2xl">
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Role Name</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Role Name</label>
             <input
               value={roleName}
               onChange={e => setRoleName(e.target.value)}
               placeholder="e.g. Finance Manager"
-              className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all bg-white hover:border-slate-300"
             />
           </div>
 
           <div>
-            <p className="text-sm font-medium text-gray-700 mb-3">Permissions Matrix</p>
-            <div className="border border-gray-200 rounded-lg overflow-hidden">
+            <p className="text-sm font-medium text-slate-700 mb-3">Permissions Matrix</p>
+            <div className="border border-slate-200 rounded-xl overflow-hidden">
               <table className="w-full text-xs">
-                <thead className="bg-gray-50">
+                <thead className="bg-slate-50 border-b border-slate-100">
                   <tr>
-                    <th className="px-3 py-2 text-left font-medium text-gray-600">Module</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-600">Actions</th>
+                    <th className="px-3 py-2 text-left font-medium text-slate-600">Module</th>
+                    <th className="px-3 py-2 text-left font-medium text-slate-600">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-slate-100 bg-white">
                   {ALL_MODULES.map(mod => (
-                    <tr key={mod} className="hover:bg-gray-50">
-                      <td className="px-3 py-2 font-medium text-gray-700 capitalize align-top">{mod}</td>
+                    <tr key={mod} className="hover:bg-slate-50">
+                      <td className="px-3 py-2 font-medium text-slate-700 capitalize align-top">{mod}</td>
                       <td className="px-3 py-2">
                         <div className="flex flex-wrap gap-2">
                           {MODULE_ACTIONS[mod].map(action => {
@@ -177,9 +193,9 @@ const AdminRoles = () => {
                                   type="checkbox"
                                   checked={checked}
                                   onChange={() => togglePermission(mod, action)}
-                                  className="h-3.5 w-3.5 rounded text-indigo-600"
+                                  className="h-3.5 w-3.5 rounded text-indigo-600 focus:ring-indigo-500"
                                 />
-                                <span className={`${checked ? 'text-indigo-700 font-medium' : 'text-gray-500'}`}>{action}</span>
+                                <span className={`${checked ? 'text-indigo-700 font-medium' : 'text-slate-500'}`}>{action}</span>
                               </label>
                             );
                           })}
@@ -192,11 +208,11 @@ const AdminRoles = () => {
             </div>
           </div>
 
-          <div className="flex gap-3 pt-2">
-            <button onClick={onSave} disabled={submitting} className="flex-1 bg-indigo-600 text-white py-2.5 rounded-lg font-semibold hover:bg-indigo-700 transition disabled:opacity-50">
+          <div className="flex gap-3 pt-4">
+            <button onClick={onSave} disabled={submitting} className="w-full bg-indigo-600 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-indigo-700 transition shadow-sm disabled:opacity-50 active:scale-[0.99]">
               {submitting ? 'Saving...' : (editingRole ? 'Update Role' : 'Create Role')}
             </button>
-            <button onClick={() => setShowModal(false)} className="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-lg font-semibold hover:bg-gray-200 transition">
+            <button onClick={() => setShowModal(false)} className="w-full border border-slate-200 text-slate-600 py-2.5 rounded-xl font-medium text-sm hover:bg-slate-50 transition active:scale-[0.99]">
               Cancel
             </button>
           </div>

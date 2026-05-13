@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../api/axiosInstance';
 import Badge from '../../components/ui/Badge';
-import StatsCard from '../../components/ui/StatsCard';
 import Spinner from '../../components/ui/Spinner';
 import Modal from '../../components/ui/Modal';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
-import { Calendar, Clock, PlusCircle, X } from 'lucide-react';
+import { Calendar, PlusCircle, X } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
 const applySchema = z.object({
@@ -75,37 +74,40 @@ const MyLeaves = () => {
     }
   };
 
-  if (loading) return (
-    <div className="flex justify-center items-center h-64">
-      <Spinner size="lg" />
-    </div>
-  );
+  if (loading) return <div className="flex justify-center items-center h-64"><Spinner size="lg" /></div>;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">My Leaves</h1>
+    <div className="space-y-6 page-enter">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+            <Calendar size={20} />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-slate-900 tracking-tight">My Leaves</h1>
+            <p className="text-sm text-slate-500">Your leave requests</p>
+          </div>
+        </div>
         <button
           onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 transition"
+          className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-sm shadow-indigo-500/20 active:scale-95"
         >
-          <PlusCircle size={18} />
+          <PlusCircle size={16} />
           Apply Leave
         </button>
       </div>
 
-      {/* Balance Cards */}
       {balances.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           {balances.map(b => {
             const pct = b.total_days > 0 ? Math.round(((b.total_days - b.used_days) / b.total_days) * 100) : 0;
             return (
-              <div key={b.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-                <p className="text-sm font-medium text-gray-700 mb-2">{b.LeaveType?.name}</p>
-                <p className="text-2xl font-bold text-indigo-600">{b.total_days - b.used_days}</p>
-                <p className="text-xs text-gray-400 mb-2">of {b.total_days} days remaining</p>
-                <div className="w-full bg-gray-200 rounded-full h-1.5">
-                  <div className="bg-indigo-500 h-1.5 rounded-full" style={{ width: `${pct}%` }} />
+              <div key={b.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                <p className="text-sm font-semibold text-slate-700 mb-2">{b.LeaveType?.name}</p>
+                <p className="text-3xl font-bold text-indigo-600 tabular-nums">{b.total_days - b.used_days}</p>
+                <p className="text-xs text-slate-400 mb-3 mt-1">of {b.total_days} days remaining</p>
+                <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                  <div className="bg-indigo-500 h-1.5 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             );
@@ -113,49 +115,49 @@ const MyLeaves = () => {
         </div>
       )}
 
-      {/* Leaves Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-4 border-b border-gray-100">
-          <h2 className="font-semibold text-gray-700">Leave History</h2>
-        </div>
-        {leaves.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-            <Calendar size={48} className="mb-4 opacity-30" />
-            <p className="font-medium">No leaves found</p>
-            <p className="text-sm">Apply for a leave to get started</p>
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        {!loading && leaves.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="h-14 w-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
+              <Calendar size={24} />
+            </div>
+            <p className="text-sm font-semibold text-slate-700 mb-1">No leaves yet</p>
+            <p className="text-xs text-slate-400">Apply for a leave to get started.</p>
           </div>
-        ) : (
+        )}
+
+        {leaves.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
+              <thead className="bg-slate-50 border-b border-slate-100">
                 <tr>
-                  <th className="px-4 py-3 text-left">Type</th>
-                  <th className="px-4 py-3 text-left">From</th>
-                  <th className="px-4 py-3 text-left">To</th>
-                  <th className="px-4 py-3 text-left">Days</th>
-                  <th className="px-4 py-3 text-left">Status</th>
-                  <th className="px-4 py-3 text-left">Applied On</th>
-                  <th className="px-4 py-3 text-left">Action</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Type</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">From</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">To</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Days</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Status</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Applied On</th>
+                  <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-slate-50">
                 {leaves.map(l => (
-                  <tr key={l.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 py-3 font-medium">{l.LeaveType?.name}</td>
-                    <td className="px-4 py-3">{l.start_date}</td>
-                    <td className="px-4 py-3">{l.end_date}</td>
-                    <td className="px-4 py-3">{l.total_days}</td>
-                    <td className="px-4 py-3"><Badge status={l.status} /></td>
-                    <td className="px-4 py-3 text-gray-400">
+                  <tr key={l.id} className="hover:bg-slate-50/60 transition-colors duration-100">
+                    <td className="px-5 py-3.5 text-slate-900 font-medium">{l.LeaveType?.name}</td>
+                    <td className="px-5 py-3.5 text-slate-600">{l.start_date}</td>
+                    <td className="px-5 py-3.5 text-slate-600">{l.end_date}</td>
+                    <td className="px-5 py-3.5 text-slate-900 font-medium tabular-nums">{l.total_days}</td>
+                    <td className="px-5 py-3.5"><Badge status={l.status} /></td>
+                    <td className="px-5 py-3.5 text-slate-400">
                       {l.applied_at ? format(parseISO(l.applied_at), 'dd MMM yyyy') : '-'}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-3.5">
                       {l.status === 'pending' && (
                         <button
                           onClick={() => cancelLeave(l.id)}
-                          className="text-red-500 hover:text-red-700 flex items-center gap-1"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors inline-flex items-center gap-1"
                         >
-                          <X size={14} /> Cancel
+                          <X size={14} /> <span className="text-xs font-medium">Cancel</span>
                         </button>
                       )}
                     </td>
@@ -167,67 +169,66 @@ const MyLeaves = () => {
         )}
       </div>
 
-      {/* Apply Leave Modal */}
       <Modal isOpen={showModal} onClose={() => { setShowModal(false); reset(); }} title="Apply for Leave">
         <form onSubmit={handleSubmit(onApply)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Leave Type</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Leave Type</label>
             <select
               {...register('leave_type_id')}
-              className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none ${errors.leave_type_id ? 'border-red-500' : 'border-gray-300'}`}
+              className={`w-full px-3.5 py-2.5 border rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all bg-white hover:border-slate-300 ${errors.leave_type_id ? 'border-red-300 focus:ring-red-400/30 focus:border-red-400' : 'border-slate-200'}`}
             >
               <option value="">Select leave type</option>
               {leaveTypes.map(t => (
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
             </select>
-            {errors.leave_type_id && <p className="text-red-500 text-sm mt-1">{errors.leave_type_id.message}</p>}
+            {errors.leave_type_id && <p className="text-red-500 text-xs mt-1">{errors.leave_type_id.message}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Start Date</label>
               <input
                 type="date"
                 {...register('start_date')}
-                className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none ${errors.start_date ? 'border-red-500' : 'border-gray-300'}`}
+                className={`w-full px-3.5 py-2.5 border rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all bg-white hover:border-slate-300 ${errors.start_date ? 'border-red-300 focus:ring-red-400/30 focus:border-red-400' : 'border-slate-200'}`}
               />
-              {errors.start_date && <p className="text-red-500 text-sm mt-1">{errors.start_date.message}</p>}
+              {errors.start_date && <p className="text-red-500 text-xs mt-1">{errors.start_date.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">End Date</label>
               <input
                 type="date"
                 {...register('end_date')}
-                className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none ${errors.end_date ? 'border-red-500' : 'border-gray-300'}`}
+                className={`w-full px-3.5 py-2.5 border rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all bg-white hover:border-slate-300 ${errors.end_date ? 'border-red-300 focus:ring-red-400/30 focus:border-red-400' : 'border-slate-200'}`}
               />
-              {errors.end_date && <p className="text-red-500 text-sm mt-1">{errors.end_date.message}</p>}
+              {errors.end_date && <p className="text-red-500 text-xs mt-1">{errors.end_date.message}</p>}
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Reason</label>
             <textarea
               {...register('reason')}
               rows={4}
               placeholder="Please provide a reason for your leave..."
-              className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none resize-none ${errors.reason ? 'border-red-500' : 'border-gray-300'}`}
+              className={`w-full px-3.5 py-2.5 border rounded-xl text-sm placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all resize-none bg-white hover:border-slate-300 ${errors.reason ? 'border-red-300 focus:ring-red-400/30 focus:border-red-400' : 'border-slate-200'}`}
             />
-            {errors.reason && <p className="text-red-500 text-sm mt-1">{errors.reason.message}</p>}
+            {errors.reason && <p className="text-red-500 text-xs mt-1">{errors.reason.message}</p>}
           </div>
 
-          <div className="flex gap-3 pt-2">
+          <div className="flex gap-3 pt-4">
             <button
               type="submit"
               disabled={submitting}
-              className="flex-1 bg-indigo-600 text-white py-2.5 rounded-lg font-semibold hover:bg-indigo-700 transition disabled:opacity-50"
+              className="w-full bg-indigo-600 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-indigo-700 transition shadow-sm disabled:opacity-50 active:scale-[0.99]"
             >
               {submitting ? 'Applying...' : 'Apply Leave'}
             </button>
             <button
               type="button"
               onClick={() => { setShowModal(false); reset(); }}
-              className="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-lg font-semibold hover:bg-gray-200 transition"
+              className="w-full border border-slate-200 text-slate-600 py-2.5 rounded-xl font-medium text-sm hover:bg-slate-50 transition active:scale-[0.99]"
             >
               Cancel
             </button>
